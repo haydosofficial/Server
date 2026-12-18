@@ -1,0 +1,56 @@
+{
+  "level": 4,
+  "use": "personal",
+  "core": "level number, XP bar to next level, log workout button, XP lost on missed days, streak, a fighter quote that changes once the workout is logged",
+  "asked": "cool; a level or XP bar; gain XP on workout days, lose XP each day without one; quotes from great UFC and boxing athletes",
+  "theme": true,
+  "build": "pushups",
+  "things": ["XP bar", "level badge", "boxing glove", "streak flame", "quote card", "fight poster"],
+  "ideas": [
+    {
+      "name": "Neon level bar",
+      "body": "dark navy ground, huge level number, wide segmented XP bar in lime, a fighter quote beside it",
+      "holds": "number is the level, lit segments are XP toward next level, quote changes with today's state",
+      "detail": "no characters, no scenery, no glow, no portraits",
+      "own": false,
+      "ground": "#10131C, #1B2030, #C6F432, #FFFFFF, #8A93A8; dark twin same",
+      "type": "rounded",
+      "rows": "7 day squares: lime filled for workout, red notch for XP lost",
+      "fit": 5
+    },
+    {
+      "name": "Fight poster",
+      "body": "deep red ground, level as a big bout number, quote as the poster tagline",
+      "holds": "bout number is the level, a thick bar is XP, tagline is the quote",
+      "detail": "no fighters drawn, no belts",
+      "own": false,
+      "ground": "#7A1020, #A3172B, #FFD23F, #FFFFFF; dark #3D0810",
+      "type": "default",
+      "rows": "week as small round marks",
+      "fit": 3
+    },
+    {
+      "name": "Corner card",
+      "body": "charcoal ground, quote large on top, level and XP bar below like a scorecard",
+      "holds": "scorecard line is XP, round count is level",
+      "detail": "no ring ropes",
+      "own": false,
+      "ground": "#1C1C1E, #2C2C2E, #FF9F0A, #FFFFFF; dark twin same",
+      "type": "default",
+      "rows": "days as scorecard boxes",
+      "fit": 3
+    },
+    {
+      "name": "Plain card",
+      "body": "white card, black ink, gray quote, one orange XP bar",
+      "holds": "big level number, orange bar is XP, gray line is the quote",
+      "detail": "no icons beyond one dumbbell",
+      "own": false,
+      "ground": "#FFFFFF, #111111, #8E8E93, #FF6B2C; dark #1C1C1E",
+      "type": "default",
+      "rows": "plain text rows with day and XP change",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}

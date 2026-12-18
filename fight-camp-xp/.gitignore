@@ -1,0 +1,7 @@
+# Files the widget checker generates; the widget's source is widget.js and widget.json.
+*.svg
+index.html
+preview.json
+start.js
+.rounds.json
+kept/
