@@ -1,0 +1,56 @@
+{
+  "level": 4,
+  "use": "personal",
+  "core": "level number, XP bar to next level, log workout button, XP lost on missed days, streak",
+  "asked": "cool; a level or XP bar; gain XP on workout days, lose XP each day without one",
+  "theme": true,
+  "build": "pushups",
+  "things": ["XP bar", "level badge", "weight plates", "streak flame", "kettlebell", "stopwatch"],
+  "ideas": [
+    {
+      "name": "Neon level bar",
+      "body": "dark navy ground, huge level number, wide segmented XP bar in lime, small flame for streak",
+      "holds": "number is the level, lit segments are XP toward next level, flame count is streak days",
+      "detail": "no characters, no scenery, no glow",
+      "own": false,
+      "ground": "#10131C, #1B2030, #C6F432, #FFFFFF, #8A93A8; dark twin same",
+      "type": "rounded",
+      "rows": "7 day squares: lime filled for workout, red notch for XP lost",
+      "fit": 5
+    },
+    {
+      "name": "Loaded barbell",
+      "body": "white ground, a barbell drawn flat, bumper plates in red, blue, yellow, green fill as XP grows",
+      "holds": "plates on the bar are XP within the level, level number on the bar sleeve",
+      "detail": "no gym scene, no lifter",
+      "own": true,
+      "ground": "#FFFFFF, #1E2A44, #E5484D, #3E7BFA, #2FB872; dark #121419",
+      "type": "default",
+      "rows": "week as small plates, gray when missed",
+      "fit": 3
+    },
+    {
+      "name": "Power ring",
+      "body": "deep indigo ground, thick ring of XP around the level number, amber accent",
+      "holds": "ring fill is XP toward next level, center is level, amber tick is today",
+      "detail": "no gradients, no glow",
+      "own": false,
+      "ground": "#1A1F4A, #2C3470, #FFC233, #FFFFFF, #9AA3D6; dark twin same",
+      "type": "rounded",
+      "rows": "streak and last workout as 2 short lines",
+      "fit": 4
+    },
+    {
+      "name": "Plain card",
+      "body": "white card, black ink, gray labels, one orange XP bar",
+      "holds": "big level number, orange bar is XP, gray line is streak",
+      "detail": "no icons beyond one dumbbell",
+      "own": false,
+      "ground": "#FFFFFF, #111111, #8E8E93, #FF6B2C; dark #1C1C1E",
+      "type": "default",
+      "rows": "plain text rows with day and XP change",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}
