@@ -1,1 +1,26 @@
-{"skill": "ac03dee0.a53a7d0e", "harness": "1.1", "name": "Fight Camp XP", "prompt": "A cool widget that encourages me to work out and record my workouts, with a level and an XP bar: whenever I work out I gain XP, and every day I don't, I lose XP. Plus random quotes from great UFC and boxing athletes that pop up when I haven't recorded a workout for the day, and once I have done a workout.", "look": {"level": 4, "style": "Neon level bar", "idea": "Your workout level, XP left and a fighter quote", "hero": "Level number over a segmented lime XP bar, with a fighter quote", "archetype": "level", "palette": "navy ground, lime accent, red for loss, orange streak flame", "type": "rounded, level 48 bold, 34 in small and medium"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 360}]}
+{
+ "skill": "070e2f67.3f3aed3d",
+ "harness": "1.1",
+ "name": "Fight Camp XP",
+ "prompt": "A cool widget that encourages me to work out and record my workouts, with a level and an XP bar: whenever I work out I gain XP, and every day I don't, I lose XP. Plus random quotes from great UFC and boxing athletes that pop up when I haven't recorded a workout for the day, and once I have done a workout.",
+ "look": {
+  "level": 4,
+  "style": "Holo ring HUD",
+  "idea": "Your workout level, XP to the next and a fighter quote",
+  "hero": "Level number inside a glowing cyan XP ring with a tick scale, with a fighter quote",
+  "archetype": "ring",
+  "palette": "near-black navy ground, cyan accent with soft glow, red for loss, amber streak",
+  "type": "default, level 48 bold in the large ring, 34 in medium, 28 in small, monospaced XP readout"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 360
+  }
+ ]
+}
