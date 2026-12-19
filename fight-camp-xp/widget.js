@@ -16,8 +16,8 @@ const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 
 // The rules of the game.
 const GAIN = 100, BONUS = 10, BONUS_MAX = 50, EXTRA = 50, MAX_A_DAY = 3, LOSS = 50;
-const GROUND = "#050B14", INK = "#E6F7FF", CYAN = "#3FD8FF", RED = "#FF5C5C", AMBER = "#FFB547", GRAY = "#E6F7FFB3", MUTED = "#E6F7FF8C";
-const TRACK = { color: CYAN, opacity: 0.14 };
+const GROUND = "#050B14", INK = "#E6F7FF", CYAN = "#3FD8FF", RED = "#FF5C5C", AMBER = "#FFB547", GRAY = "#BFEAF7CC", MUTED = "#BFEAF799";
+const TRACK = { color: CYAN, opacity: 0.16 };
 
 // Quotes from great boxers and UFC fighters. BEFORE shows until today's workout is logged, AFTER once it is.
 const BEFORE = [
@@ -56,6 +56,13 @@ const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light
     root: { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, lineGap: 3, padding: 4, ...FULL } }; };
 const { t, second, root } = system({ ground: GROUND, well: "#0C1A2A", ink: INK, gray: GRAY, accent: CYAN, muted: MUTED });
 
+// The HUD ground: deep navy to black, with faint scan lines, edge to edge.
+const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
+const scanlines = (w, h, gap = 4, color = "#FFFFFF12") => { const p = Math.max(gap, 2, h / 98), d = []; for (let y = p / 2; y < h; y += p) d.push(["M", 0, Math.round(y / h * 1e4) / 1e4], ["L", 1, Math.round(y / h * 1e4) / 1e4]); return draw(d, w, h, { stroke: color, lineWidth: p / 2 }); };
+const hud = (ctx, body) => ZStack({ ...root, fullBleed: true, padding: 0 },
+  Rectangle({ fill: { linear: ["#0B2236", "#03070D"], from: "topLeading", to: "bottomTrailing" } }),
+  scanlines(ctx.width, ctx.height, 4, "#3FD8FF0D"), body);
+
 // Level 1 needs 200 XP, each next level 50 more.
 const levelOf = xp => { let level = 1, need = 200, into = xp; while (into >= need) { into -= need; level++; need += 50; } return { level, into, need }; };
 
@@ -90,15 +97,19 @@ const workoutsFor = (xp, run) => { let n = 0, got = 0; while (got < xp && n < 99
 
 // The HUD ring: a tick scale in 10% steps of the level, a faint track, the XP arc with a soft glow, the level in the middle.
 const ring = (d, r, { ticks = true } = {}) => {
-  const k = Math.min(1, r.into / r.need), tl = ticks ? Math.max(4, Math.round(d * 0.05)) : 0, gap = ticks ? Math.round(d * 0.04) : 0;
-  const w = Math.max(5, Math.round(d * 0.07)), a = d - 2 * tl - 2 * gap - w, C = Math.PI * (d - tl), font = d >= 140 ? 48 : d >= 90 ? 34 : 28;
+  const k = Math.min(1, r.into / r.need), tl = ticks ? Math.max(4, Math.round(d * 0.06)) : 0, gap = ticks ? Math.max(3, Math.round(d * 0.035)) : 2;
+  const w = Math.max(5, Math.round(d * 0.07)), td = d - 6 - tl, a = d - 6 - 2 * tl - 2 * gap - w, n = d >= 120 ? 60 : 40, C = Math.PI * td, inner = a - w - 6;
+  const font = d >= 140 ? 48 : d >= 90 ? 34 : 28, dash = { lineWidth: tl, lineCap: "butt", dash: [1.5, C / n - 1.5], rotation: -90, width: td, height: td };
   return ZStack({ width: d, height: d, label: "Level " + r.level + ", " + r.into + " of " + r.need + " XP" },
-    Circle({ fill: { color: CYAN, opacity: 0.05 }, width: d, height: d }),
-    ticks ? Circle({ stroke: { color: CYAN, opacity: 0.55 }, lineWidth: tl, dash: [1.5, C / 10 - 1.5], rotation: -90, width: d - tl, height: d - tl }) : null,
-    ticks && d >= 130 ? Circle({ stroke: { color: CYAN, opacity: 0.22 }, lineWidth: Math.round(tl * 0.6), dash: [1, C / 50 - 1], rotation: -90, width: d - tl, height: d - tl }) : null,
+    Ellipse({ fill: { radial: [{ color: CYAN, opacity: 0.24 }, { color: CYAN, opacity: 0.08 }, { color: CYAN, opacity: 0 }], radius: d / 2 }, width: d, height: d }),
+    ticks ? Circle({ stroke: { color: CYAN, opacity: 0.45 }, lineWidth: 1, width: d - 1, height: d - 1 }) : null,
+    ticks ? Circle({ stroke: { color: CYAN, opacity: 0.22 }, ...dash }) : null,
+    ticks && k > 0 ? Circle({ trim: [0, k], stroke: CYAN, ...dash }) : null,
     Circle({ trim: [0, 1], stroke: TRACK, lineWidth: w, width: a, height: a }),
-    k > 0 ? Circle({ trim: [0, k], stroke: CYAN, lineWidth: w, lineCap: "round", rotation: -90, width: a, height: a, accentable: true, shadow: { color: CYAN, radius: 6, x: 0, y: 0 } }) : null,
-    t(r.level, font, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.5, width: Math.round((a - w) * 0.75) }));
+    ticks && k > 0 ? Circle({ trim: [0, k], stroke: { color: CYAN, opacity: 0.25 }, lineWidth: w + 8, lineCap: "round", rotation: -90, width: a, height: a }) : null,
+    k > 0 ? Circle({ trim: [0, k], stroke: CYAN, lineWidth: w, lineCap: "round", rotation: -90, width: a, height: a, accentable: true, shadow: { color: CYAN, radius: 8, x: 0, y: 0 } }) : null,
+    d >= 100 ? Circle({ stroke: { color: CYAN, opacity: 0.5 }, lineWidth: 1.5, dash: [4, 3], width: inner, height: inner }) : null,
+    t(r.level, font, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.5, width: Math.round((d >= 100 ? inner : a - w) * 0.72) }));
 };
 const readout = (r, font, o = {}) => t(r.into + "/" + r.need + " XP", font, "semibold", { color: CYAN, design: "monospaced", minScale: 0.6, ...o });
 
@@ -123,8 +134,8 @@ const strip = (r, days, sq, letters, deltas, locale) => HStack({ spacing: 0, max
 
 const undo = (side, r) => Button({ action: "undo", hidden: !r.done }, Icon("arrow-bend-up-left", { label: "Undo", font: 17, weight: "semibold", color: INK, width: side, height: side, border: { color: { color: CYAN, opacity: 0.4 }, width: 1 }, clip: "circle" }));
 const buttons = (r, h, label = "Log workout", icon = null, margin = { horizontal: -4, bottom: -4 }) => HStack({ spacing: 8, maxWidth: "infinity", margin },
-  Button({ action: "log", hidden: r.done >= MAX_A_DAY }, HStack({ spacing: 6, height: h, maxWidth: "infinity", background: CYAN, clip: "capsule" },
-    icon ? Icon(icon, { font: 17, weight: "semibold", color: GROUND, label: "Workout" }) : null, t(label, 15, "semibold", { color: GROUND, padding: { trailing: icon ? 4 : 0 } }))),
+  Button({ action: "log", hidden: r.done >= MAX_A_DAY }, HStack({ spacing: 6, height: h, maxWidth: "infinity", background: { color: CYAN, opacity: 0.16 }, border: { color: CYAN, width: 1.5 }, clip: "capsule" },
+    icon ? Icon(icon, { font: 17, weight: "semibold", color: CYAN, label: "Workout" }) : null, t(label, 15, "semibold", { color: CYAN, padding: { trailing: icon ? 4 : 0 } }))),
   undo(h, r));
 
 // The quote and who said it.
@@ -148,7 +159,7 @@ widget = {
   },
   render(ctx) {
     const f = ctx.family, r = tally(ctx), W = ctx.width - 40, s = status(r), loc = ctx.locale, q = quoteFor(ctx, r);
-    const card = { ...root, spacing: 0, align: "leading" }, gap = (n = 12) => Spacer({ minLength: n });
+    const card = { spacing: 0, align: "leading", padding: 20, ...FULL }, gap = (n = 12) => Spacer({ minLength: n });
     const fire = () => Icon("fire", { font: 17, style: "fill", color: r.run ? AMBER : "#E6F7FF66", effect: { value: r.done }, label: "day streak" });
     const days = n => Array.from({ length: n }, (_, i) => r.today - n + 1 + i);
 
@@ -156,24 +167,24 @@ widget = {
       const lost = !r.done && r.missed && r.lost;
       const flag = lost ? t("−" + r.lost, 15, "semibold", { color: RED, minScale: 0.7, label: r.lost + " XP lost" })
         : HStack({ spacing: 4, hidden: !r.run }, t(r.run, 15, "semibold"), fire());
-      return VStack(card,
+      return hud(ctx, VStack(card,
         second("Workout level"), gap(4),
         HStack({ spacing: 10, maxWidth: "infinity" }, ring(56, r, { ticks: false }),
           VStack({ align: "leading", spacing: 4, maxWidth: "infinity", frameAlign: "leading" }, flag, t(r.into + " XP", 13, "regular", { color: CYAN, design: "monospaced", minScale: 0.8 }))),
-        gap(8), buttons(r, 36, "Log", "barbell"));
+        gap(8), buttons(r, 36, "Log", "barbell")));
     }
 
     if (f === "medium") {
       const LW = 122;
-      return HStack({ ...card, spacing: 20, align: "top" },
+      return hud(ctx, HStack({ ...card, spacing: 20, align: "top" },
         VStack({ align: "leading", spacing: 0, width: LW, maxHeight: "infinity" },
           HStack({ spacing: 0, align: "top", maxWidth: "infinity" }, ring(76, r), Spacer({ minLength: 8 }),
             VStack({ align: "trailing", spacing: 8 }, Icon("boxing-glove", { font: 28, style: "duotone", color: CYAN, label: "Fight camp" }),
               HStack({ spacing: 4, hidden: !r.run }, t(r.run, 13, "semibold"), fire()))),
           gap(8), buttons(r, 36, "Log", "plus", { leading: -4, bottom: -4 })),
         VStack({ align: "leading", spacing: 0, ...FULL },
-          t(s.text, 13, "semibold", { color: s.color, minScale: 0.8 }),
-          gap(6), quoteText(q, 13, 4), Spacer({ minLength: 0 })));
+          VStack({ align: "leading", spacing: 8, maxWidth: "infinity" }, t(s.text, 13, "semibold", { color: s.color, minScale: 0.8 }), quoteText(q, 13, 4)),
+          Spacer({ minLength: 0 }))));
     }
 
     const top = d => HStack({ spacing: 16, align: "center", maxWidth: "infinity" }, ring(d, r),
@@ -201,12 +212,12 @@ widget = {
 
     if (f === "extraWide") {
       const CW = (W - 32) / 2;
-      return HStack({ ...card, spacing: 32, align: "top" },
+      return hud(ctx, HStack({ ...card, spacing: 32, align: "top" },
         VStack({ align: "leading", spacing: 0, width: CW, maxHeight: "infinity" }, top(140), gap(), quoteBlock(), gap(), buttons(r, 44, "Log workout", null, { leading: -4, bottom: -4 })),
-        VStack({ align: "leading", spacing: 0, width: CW, maxHeight: "infinity" }, two(true, 32), gap(), road(), gap(), rules()));
+        VStack({ align: "leading", spacing: 0, width: CW, maxHeight: "infinity" }, two(true, 32), gap(), road(), gap(), rules())));
     }
-    if (f === "extraLarge") return VStack(card, top(140), gap(8), quoteBlock(), gap(8), two(false, 28), gap(8), road(), gap(8), buttons(r, 44));
-    return VStack(card, top(120), gap(6), quoteBlock(), gap(6), strip(r, days(7), 24, true, false, loc), gap(6), buttons(r, 44));
+    if (f === "extraLarge") return hud(ctx, VStack(card, top(140), gap(8), quoteBlock(), gap(8), two(false, 28), gap(8), road(), gap(8), buttons(r, 44)));
+    return hud(ctx, VStack(card, top(120), gap(6), quoteBlock(), gap(6), strip(r, days(7), 24, true, false, loc), gap(6), buttons(r, 44)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
